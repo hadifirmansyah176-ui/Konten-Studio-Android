@@ -1,0 +1,18 @@
+CARA BUILD DI GITHUB
+1. Ekstrak zip ini.
+2. Buat repository baru di github.com (boleh Private).
+3. "Add file" > "Upload files": unggah ISI folder konten-studio-android (app, build.gradle,
+   settings.gradle, gradle.properties). Commit.
+4. Folder .github sering tersembunyi dan tidak ikut terunggah. Jika begitu:
+   "Add file" > "Create new file", nama file: .github/workflows/build.yml
+   lalu salin isi file build.yml dari zip. Commit.
+5. Buka tab "Actions" > "Build APK". Tunggu sampai centang hijau.
+6. Klik hasil build, unduh "KontenStudio-APK" di bagian Artifacts, ekstrak, pasang app-debug.apk.
+
+Jika merah: buka langkah yang gagal, salin pesan errornya.
+
+CATATAN
+- Untuk HP 64-bit (arm64) dengan Android 10 ke atas, misalnya Redmi 15C.
+- Subtitle otomatis belum tersedia.
+- Memasang build baru: kalau ditolak, hapus aplikasi lama dulu (salinan video di Galeri tetap ada).
+- Memakai FFmpegKit full-gpl (GPL-3.0): jika aplikasi dibagikan ke orang lain, kode sumbernya wajib disertakan.

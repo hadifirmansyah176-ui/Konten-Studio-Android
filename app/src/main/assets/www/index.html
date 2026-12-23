@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Konten Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<header>
+  <h1>🎬 Konten Studio</h1>
+  <button id="btnSettings" class="ghost">⚙ API Key</button>
+</header>
+<div class="layout">
+  <section class="panel">
+    <nav class="tabs">
+      <button data-tab="teks" class="active">1 · Teks</button>
+      <button data-tab="video">2 · Video</button>
+      <button data-tab="suara">3 · Suara</button>
+      <button data-tab="ekspor">4 · Ekspor</button>
+      <button data-tab="hasil">5 · Save Video</button>
+      <button data-tab="reset">6 · Reset</button>
+    </nav>
+
+    <div class="tab active" id="tab-teks">
+      <label>Tulis konten (3 kolom) — pengaturan tiap kolom ada di sisi kanannya</label>
+      <div id="blocks"></div>
+      <div class="blk" id="subBlk">
+        <label class="blk-h"><input type="checkbox" id="subOn"><span>Subtitle otomatis — bila ada suara</span></label>
+        <div id="subOpts">
+          <div class="grid2">
+            <div><label>Warna teks</label><input type="color" id="subColor" value="#ffffff"></div>
+            <div><label>Warna garis tepi</label><input type="color" id="subStroke" value="#000000"></div>
+            <div><label>Jenis font</label><select id="subFont"></select></div>
+            <div><label>Posisi</label><select id="subPos"><option value="bottom">Bawah</option><option value="middle">Tengah</option><option value="top">Atas</option></select></div>
+          </div>
+          <label>Ukuran font: <span id="vSubSize"></span></label>
+          <input type="range" id="subSize" min="24" max="110" value="56">
+          <label>Geser waktu subtitle: <span id="vSubOff"></span> <small class="hint">(plus = subtitle muncul lebih lambat, minus = lebih cepat)</small></label>
+          <input type="range" id="subOffset" min="-3" max="3" step="0.1" value="0">
+          <div class="grid2">
+            <div><label>Bahasa suara</label><select id="subLang"><option value="id">Indonesia</option><option value="en">Inggris</option><option value="auto">Otomatis</option></select></div>
+            <div><label>Akurasi</label><select id="subModel"><option value="tiny">Cepat (31 MB)</option><option value="base">Seimbang (57 MB)</option><option value="small">Akurat (181 MB)</option></select></div>
+          </div>
+          <div class="hint">Sumber suara: suara dari menu 3, atau suara asli video dari komputer. Subtitle dibuat saat klik "Pratinjau cepat" / "Buat video final". Pertama kali dipakai, aplikasi mengunduh mesin pengenal suara sekali saja.</div>
+        </div>
+      </div>
+      <label>Ketebalan kartu (opasitas): <span id="vOpacity"></span></label>
+      <input type="range" id="cardOpacity" min="20" max="100" value="100">
+      <label>Lebar kartu: <span id="vWidth"></span></label>
+      <input type="range" id="cardWidth" min="50" max="96" value="86">
+      <label>Jarak antar kolom: <span id="vGap"></span></label>
+      <input type="range" id="cardGap" min="0" max="10" value="3">
+    </div>
+
+    <div class="tab" id="tab-video">
+      <button id="btnPickVideo">📁 Pilih video / gambar dari komputer</button>
+      <div class="sep">rekomendasi gambar &amp; video</div>
+      <button id="btnRecoVideo" class="ghost" style="width:100%">✨ Rekomendasikan sesuai isi teks saya</button>
+      <div id="vchips" class="chips"></div>
+      <div id="vRecoNote" class="hint"></div>
+      <div class="sep">atau cari online (video pendek &amp; gambar)</div>
+      <div class="hint" style="margin-bottom:6px">Boleh ketik bahasa Indonesia — otomatis diterjemahkan ke bahasa Inggris saat mencari.</div>
+      <div class="row2"><select id="vProvider"><option value="wikimedia">Video — Wikimedia (tanpa key)</option><option value="openverse">Gambar — Openverse (tanpa key)</option><option value="pexels">Video — Pexels (key gratis)</option><option value="pixabay">Video — Pixabay (key gratis)</option></select></div>
+      <div class="row2">
+        <input id="vQuery" placeholder="contoh: hutan hujan, kota malam, kucing lucu">
+        <button id="btnSearchVideo">Cari</button>
+      </div>
+      <div id="vStatus" class="status"></div>
+      <div id="vResults" class="grid-res"></div>
+      <div class="sep">tanpa video</div>
+      <div class="row2"><span>Warna latar polos</span><input type="color" id="bgColor" value="#1b1f2a"><button id="btnClearVideo" class="ghost">Hapus video terpilih</button></div>
+      <div id="vSelected" class="selected"></div>
+    </div>
+
+    <div class="tab" id="tab-suara">
+      <button id="btnPickAudio">📁 Pilih suara dari komputer</button>
+      <div class="sep">rekomendasi musik</div>
+      <button id="btnRecoText" class="ghost" style="width:100%">✨ Rekomendasikan sesuai isi teks saya</button>
+      <div id="chips" class="chips"></div>
+      <div id="recoNote" class="hint"></div>
+      <div class="sep">atau cari backsound / suara online</div>
+      <div class="hint" style="margin-bottom:6px">Boleh ketik bahasa Indonesia — otomatis diterjemahkan ke bahasa Inggris saat mencari.</div>
+      <div class="row2">
+        <select id="aProvider"><option value="all">Semua (tanpa key)</option><option value="openverse">Openverse</option><option value="wikimedia">Wikimedia</option><option value="jamendo">Jamendo — musik (key gratis)</option><option value="freesound">Freesound — efek/backsound (key gratis)</option></select>
+      </div>
+      <div class="row2">
+        <input id="aQuery" placeholder="contoh: piano tenang, suara hujan, musik santai">
+        <button id="btnSearchAudio">Cari</button>
+      </div>
+      <label class="row"><input type="checkbox" id="instrumental" checked> Instrumental saja (tanpa vokal)</label>
+      <label class="row"><input type="checkbox" id="muteVideo"> Suara video bisu <span class="hint">(bisukan suara asli video, berfungsi bila video ada suaranya)</span></label>
+      <div id="aStatus" class="status"></div>
+      <div id="aResults" class="list-res"></div>
+      <div class="sep">perpustakaan musik resmi (unduh lalu pakai "Pilih suara dari komputer")</div>
+      <div class="linkrow">
+        <a href="#" data-link="https://www.facebook.com/sound/collection/">Meta Sound Collection (FB/IG)</a>
+        <a href="#" data-link="https://www.youtube.com/audiolibrary">YouTube Audio Library</a>
+        <a href="#" data-link="https://pixabay.com/music/">Pixabay Music</a>
+        <a href="#" data-link="https://freemusicarchive.org/">Free Music Archive</a>
+      </div>
+      <p class="hint">Lagu hit/viral komersial dilindungi hak cipta. Cara legal: ekspor video tanpa suara, lalu tambahkan suara trending langsung di aplikasi TikTok/Instagram/Facebook saat mengunggah.</p>
+      <label>Volume: <span id="vVol"></span></label>
+      <input type="range" id="volume" min="0" max="500" value="100">
+      <div class="row2"><span></span><button id="btnClearAudio" class="ghost">Hapus suara terpilih</button></div>
+      <div id="aSelected" class="selected"></div>
+    </div>
+
+    <div class="tab" id="tab-ekspor">
+      <label>Tujuan / ukuran video</label>
+      <select id="preset"></select>
+      <div class="grid2">
+        <div><label>Durasi video</label>
+          <div class="dur"><div><input type="number" id="durMin" min="0" max="15" value="0"><small>menit</small></div><div><input type="number" id="durSec" min="0" max="59" value="15"><small>detik</small></div></div>
+          <div id="durTotal" class="hint"></div></div>
+        <div><label>Frame rate</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div>
+      </div>
+      <label>Volume suara: <span id="vVol2"></span></label>
+      <input type="range" id="volume2" min="0" max="500" value="100">
+      <div class="chips" id="volChips"><button class="chip" data-vol="100">100%</button><button class="chip" data-vol="200">200%</button><button class="chip" data-vol="300">300%</button><button class="chip" data-vol="500">500%</button></div>
+      <div id="volWarn" class="hint"></div>
+      <label class="row"><input type="checkbox" id="autoDur" checked> Durasi otomatis mengikuti panjang suara</label>
+      <div class="grid2">
+        <button id="btnDraft" class="ghost big">⚡ Pratinjau cepat</button>
+        <button id="btnExport" class="primary nomt">🎞 Buat video final</button>
+      </div>
+      <div id="progWrap" class="hide">
+        <div class="bar"><div id="bar"></div></div>
+        <div class="row2"><span id="progText"></span><button id="btnCancel" class="ghost">Batal</button></div>
+      </div>
+      <div id="exportResult" class="status"></div>
+      <div id="reviewBox" class="hide">
+        <div id="reviewTitle" class="sep"></div>
+        <div id="reviewDur" class="hint"></div>
+        <video id="reviewVideo" controls playsinline></video>
+        <div id="saveBtns">
+          <button id="btnSaveLib" class="primary">💾 Simpan ke Save Video</button>
+          <button id="btnSaveAs" class="ghost wide">Simpan sebagai… (pilih lokasi sendiri)</button>
+        </div>
+      </div>
+      <p class="hint">Alur: buat video → tonton hasilnya di sini → Simpan sebagai. Hasil: MP4 (H.264 + AAC, 30 fps) dengan bitrate yang cocok untuk diunggah ke YouTube, Facebook, dan Instagram. Cek batas durasi tiap platform sebelum mengunggah.</p>
+    </div>
+
+    <div class="tab" id="tab-hasil">
+      <div class="row2"><button id="btnOpenLib" class="ghost">📂 Buka folder</button><button id="btnRefreshLib" class="ghost">⟳ Muat ulang</button></div>
+      <div id="libPath" class="hint"></div>
+      <div id="libMsg" class="status"></div>
+      <div id="libList"></div>
+      <p class="hint">Klik video untuk memutar. <b>Klik kanan</b> pada video untuk: Ubah nama file, Hapus file (permanen), Save As…</p>
+    </div>
+
+    <div class="tab" id="tab-reset">
+      <div class="sep">Reset</div>
+      <p class="hint" style="font-size:13px;color:#aab2c5">Menghapus semua pengaturan dan mengembalikan aplikasi ke pengaturan awal: isi kolom teks, gaya kartu, subtitle, pilihan ukuran/durasi/volume, dan API key.</p>
+      <button id="btnReset" class="danger-btn">🗑 Reset (kembali ke pengaturan awal)</button>
+      <p class="hint">Video di menu 5 (Save Video) dan mesin/model subtitle yang sudah diunduh tidak ikut terhapus.</p>
+
+      <div class="about" style="margin-top:28px">
+        <div class="about-title">About Konten Studio</div>
+        <div class="about-text">Aplikasi ini hanya untuk hiburan Pribadi tidak dijual belikan.
+Versi saat ini : V.1.0.
+By.Anonim 11/2026.
+Abang R.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="preview">
+    <div class="stage" id="stage">
+      <div id="frame"><video id="pvVideo" muted loop playsinline></video><img id="pvBg" alt=""><img id="pvCard" alt=""><img id="pvSub" alt=""></div>
+    </div>
+    <div id="libStage" class="stage hide"><div class="libbox"><div id="libTitle" class="hint center">Pilih video di daftar sebelah kiri</div><video id="libPlayer" controls playsinline></video></div></div>
+    <div id="pvBar" class="pvbar"><button id="btnPvSound" class="ghost">🔇 Suara pratinjau: mati</button><span id="pvInfo" class="hint"></span></div>
+  </section>
+</div>
+
+<div id="modal" class="hide">
+  <div class="dialog">
+    <h3>API Key</h3>
+    <p class="hint">Semua key bersifat opsional: pencarian Wikimedia dan Openverse jalan tanpa key. Key gratis menambah pilihan video bagus (Pexels/Pixabay) dan backsound (Freesound).</p>
+    <label>Pexels API key <a href="#" data-link="https://www.pexels.com/api/">(ambil di sini)</a></label>
+    <input id="keyPexels" type="password" autocomplete="off">
+    <label>Jamendo Client ID (opsional, untuk musik instrumental) <a href="#" data-link="https://devportal.jamendo.com/">(ambil di sini)</a></label>
+    <input id="keyJamendo" type="password" autocomplete="off">
+    <label>Freesound API key (opsional, untuk backsound/efek suara) <a href="#" data-link="https://freesound.org/apiv2/apply/">(ambil di sini)</a></label>
+    <input id="keyFreesound" type="password" autocomplete="off">
+    <label>Pixabay API key <a href="#" data-link="https://pixabay.com/api/docs/">(ambil di sini)</a></label>
+    <input id="keyPixabay" type="password" autocomplete="off">
+    <div class="row2"><span></span><button id="btnSaveKeys" class="primary">Simpan</button></div>
+  </div>
+</div>
+<div id="ctx" class="ctx hide">
+  <button data-act="play">▶ Putar</button>
+  <button data-act="rename">✏ Ubah nama file</button>
+  <button data-act="saveas">💾 Save As…</button>
+  <button data-act="folder">📂 Buka lokasi file</button>
+  <button data-act="delete" class="danger">🗑 Hapus file (permanen)</button>
+</div>
+<div id="confirmModal" class="hide modal"><div class="dialog">
+  <h3 id="confirmTitle">Konfirmasi</h3>
+  <p id="confirmText" class="hint" style="font-size:13px;color:#c5cbdb"></p>
+  <div class="row2"><button id="btnConfirmNo" class="ghost">Batal</button><button id="btnConfirmYes" class="danger-btn" style="width:auto;margin:0">Ya, reset</button></div>
+</div></div>
+<div id="renameModal" class="hide modal"><div class="dialog">
+  <h3>Ubah nama file</h3>
+  <input id="renameInput" autocomplete="off">
+  <div id="renameErr" class="status err"></div>
+  <div class="row2"><button id="btnRenameCancel" class="ghost">Batal</button><button id="btnRenameOk" class="primary" style="width:auto;margin:0">Simpan nama</button></div>
+</div></div>
+<script src="bridge.js"></script>
+<script src="search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

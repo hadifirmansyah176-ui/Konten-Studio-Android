@@ -1,0 +1,12 @@
+/* Tata letak layar HP */
+html,body{height:auto!important;min-height:100%;overflow:auto!important}
+.layout{flex-direction:column!important;height:auto!important}
+.panel{width:100%!important;border-right:0!important;min-height:0}
+.tabs{overflow-x:auto;position:sticky;top:0;background:#14161c;z-index:5}
+.tabs button{flex:none!important;padding:12px!important}
+.tab{overflow:visible!important}
+.blk>div{flex-wrap:wrap}
+.blk-opts{width:100%!important}
+.preview{flex:none!important;height:75vh;width:100%}
+.dialog{width:92vw!important}
+#subBlk,#btnOpenLib{display:none!important}
