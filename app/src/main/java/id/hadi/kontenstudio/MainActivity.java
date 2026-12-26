@@ -24,6 +24,28 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // Catat penyebab force close, lalu tampilkan saat dibuka lagi
+        final File crash = new File(getFilesDir(), "crash.txt");
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try (PrintWriter w = new PrintWriter(crash)) { e.printStackTrace(w); } catch (Exception ignored) { }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
+        if (crash.exists()) {
+            android.widget.TextView tv = new android.widget.TextView(this);
+            try {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                copy(new FileInputStream(crash), out);
+                tv.setText("Screenshot layar ini, lalu tutup dan buka lagi.\n\n" + out.toString("UTF-8"));
+            } catch (IOException e) { tv.setText(e.toString()); }
+            crash.delete();
+            tv.setTextIsSelectable(true);
+            tv.setPadding(32, 80, 32, 32);
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.addView(tv);
+            setContentView(sv);
+            return;
+        }
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -48,7 +70,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void call(int id, String method, String json) {
         pool.execute(() -> {
             try { handle(id, method, new JSONObject(json)); }
-            catch (Exception e) { reply(id, false, String.valueOf(e.getMessage())); }
+            catch (Throwable e) { reply(id, false, e.toString()); }
         });
     }
 
