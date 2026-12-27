@@ -21,6 +21,34 @@ public class MainActivity extends Activity {
     private WebView web;
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private int pickId = -1;
+    private int songsId = -1;
+
+    private String audioPermission() {
+        return Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
+    }
+
+    private void sendSongs(int id) {
+        try {
+            JSONArray list = new JSONArray();
+            String[] cols = {MediaStore.MediaColumns.DATA, MediaStore.MediaColumns.DISPLAY_NAME};
+            try (Cursor c = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols, null, null,
+                    MediaStore.MediaColumns.DATE_ADDED + " DESC")) {
+                while (c != null && c.moveToNext()) {
+                    String p = c.getString(0);
+                    if (p != null) list.put(new JSONObject().put("path", p).put("name", c.getString(1)).put("url", url(new File(p))));
+                }
+            }
+            reply(id, true, list);
+        } catch (Exception e) { reply(id, false, e.toString()); }
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        int id = songsId;
+        songsId = -1;
+        if (id < 0) return;
+        if (res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) pool.execute(() -> sendSongs(id));
+        else reply(id, false, "Izin membaca musik ditolak. Aktifkan di Pengaturan > Aplikasi > Konten Studio > Izin.");
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -226,6 +254,13 @@ public class MainActivity extends Activity {
                 String link = a.getString("url");
                 if (link.startsWith("https://")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
                 reply(id, true, null);
+                break;
+            case "songs":
+                if (checkSelfPermission(audioPermission()) == android.content.pm.PackageManager.PERMISSION_GRANTED) sendSongs(id);
+                else {
+                    songsId = id;
+                    runOnUiThread(() -> requestPermissions(new String[]{audioPermission()}, 2));
+                }
                 break;
             case "pick": {
                 if (pickId >= 0) reply(pickId, true, null);
