@@ -35,11 +35,22 @@ async function renderVideo(o) {
   else if (bgAudio) aIdx = 0;
   else { args.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'); aIdx = idx++; }
 
-  const chain = [`[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=${fps},format=yuv420p[bg]`];
+  const chain = [`[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=${fps},format=yuv420p${FX.filter(W, H, fps)}[bg]`];
   let cur = '[bg]';
   if (cardIdx >= 0) {
     chain.push(`[${cardIdx}:v]format=rgba,fade=t=in:st=0.3:d=0.7:alpha=1[card]`, `${cur}[card]overlay=(W-w)/2:(H-h)/2:format=auto[vc]`);
     cur = '[vc]';
+  }
+  let n = 0;
+  for (const s of FX.stickers(W)) {
+    const png = await call('writePng', { data: s.data, name: 'stk' + n });
+    args.push('-loop', '1', '-framerate', String(fps), '-i', png);
+    const pre = { goyang: ",rotate=a='0.3*sin(t*5)':c=none:ow=rotw(0.3):oh=roth(0.3)",
+      putar: ",rotate=a='t*2':c=none:ow='hypot(iw,ih)':oh=ow",
+      denyut: ",scale=w='if(isnan(t),iw,iw*(1+0.15*sin(t*7)))':h=-1:eval=frame" }[s.anim] || '';
+    const move = s.anim === 'pantul' ? '-abs(sin(t*4))*H*0.04' : s.anim === 'melayang' ? '+sin(t*2)*H*0.02' : '';
+    chain.push(`[${idx++}:v]format=rgba${pre}[s${n}]`, `${cur}[s${n}]overlay=x='${s.x}*W-w/2':y='${s.y}*H-h/2${move}':format=auto[o${n}]`);
+    cur = `[o${n}]`; n++;
   }
   chain.push(`${cur}format=yuv420p[v]`);
   const tail = `volume=${vol},alimiter=limit=0.95:level=0,afade=t=out:st=${Math.max(0, dur - 1.5).toFixed(2)}:d=1.5[a]`;

@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
                 break;
             }
             case "writePng": {
-                File f = new File(getCacheDir(), "card.png");
+                File f = new File(getCacheDir(), a.optString("name", "card") + ".png");
                 copy(new ByteArrayInputStream(Base64.decode(a.getString("data"), Base64.DEFAULT)), new FileOutputStream(f));
                 reply(id, true, f.getAbsolutePath());
                 break;

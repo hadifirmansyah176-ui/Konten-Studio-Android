@@ -43,7 +43,7 @@
             <div><label>Bahasa suara</label><select id="subLang"><option value="id">Indonesia</option><option value="en">Inggris</option><option value="auto">Otomatis</option></select></div>
             <div><label>Akurasi</label><select id="subModel"><option value="tiny">Cepat (31 MB)</option><option value="base">Seimbang (57 MB)</option><option value="small">Akurat (181 MB)</option></select></div>
           </div>
-          <div class="hint">Sumber suara: suara dari menu 3, atau suara asli video dari komputer. Subtitle dibuat saat klik "Pratinjau cepat" / "Buat video final". Pertama kali dipakai, aplikasi mengunduh mesin pengenal suara sekali saja.</div>
+          <div class="hint">Sumber suara: suara dari menu 3, atau suara asli video dari HP. Subtitle dibuat saat klik "Pratinjau cepat" / "Buat video final". Pertama kali dipakai, aplikasi mengunduh mesin pengenal suara sekali saja.</div>
         </div>
       </div>
       <label>Ketebalan kartu (opasitas): <span id="vOpacity"></span></label>
@@ -55,7 +55,7 @@
     </div>
 
     <div class="tab" id="tab-video">
-      <button id="btnPickVideo">📁 Pilih video / gambar dari komputer</button>
+      <button id="btnPickVideo">📁 Pilih video / gambar dari HP</button>
       <div class="sep">rekomendasi gambar &amp; video</div>
       <button id="btnRecoVideo" class="ghost" style="width:100%">✨ Rekomendasikan sesuai isi teks saya</button>
       <div id="vchips" class="chips"></div>
@@ -75,7 +75,7 @@
     </div>
 
     <div class="tab" id="tab-suara">
-      <button id="btnPickAudio">📁 Pilih suara dari komputer</button>
+      <button id="btnPickAudio">📁 Pilih suara dari HP</button>
       <div class="sep">rekomendasi musik</div>
       <button id="btnRecoText" class="ghost" style="width:100%">✨ Rekomendasikan sesuai isi teks saya</button>
       <div id="chips" class="chips"></div>
@@ -93,7 +93,7 @@
       <label class="row"><input type="checkbox" id="muteVideo"> Suara video bisu <span class="hint">(bisukan suara asli video, berfungsi bila video ada suaranya)</span></label>
       <div id="aStatus" class="status"></div>
       <div id="aResults" class="list-res"></div>
-      <div class="sep">perpustakaan musik resmi (unduh lalu pakai "Pilih suara dari komputer")</div>
+      <div class="sep">perpustakaan musik resmi (unduh lalu pakai "Pilih suara dari HP")</div>
       <div class="linkrow">
         <a href="#" data-link="https://www.facebook.com/sound/collection/">Meta Sound Collection (FB/IG)</a>
         <a href="#" data-link="https://www.youtube.com/audiolibrary">YouTube Audio Library</a>
@@ -212,5 +212,6 @@ Abang R.</div>
 <script src="search.js"></script>
 <script src="app.js"></script>
 <script src="songs.js"></script>
+<script src="fx.js"></script>
 </body>
 </html>
